@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Español AI — Живий тренажер іспанської (A1–B2)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .small-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .controls.hidden {
+      display: none;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="password"], input[type="text"].key-field, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .action-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #mainArea {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .view.hidden {
+      display: none;
+    }
+
+    #chatView {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 92%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #0369a1;
+      color: #fff;
+    }
+
+    .es-text {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .uk-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .correction-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid var(--amber);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    .target-words-chip {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .suggestions {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suggestions-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .suggestion-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .suggestion-card:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .suggestion-es {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #f8fafc;
+    }
+
+    .suggestion-uk {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    #studyView {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .vocab-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vocab-texts {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vocab-es {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    .vocab-uk {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .vocab-meta {
+      font-size: 0.72rem;
+      color: #7dd3fc;
+    }
+
+    .vocab-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #micBtn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #0f172a;
+      font-size: 1.25rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #micBtn.recording {
+      background: var(--red);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    #userInput {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    #userInput:focus {
+      border-color: var(--accent);
+    }
+
+    #sendBtn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:disabled {
+      opacity: 0.5;
+    }
+
+    #status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.1em;
+    }
+
+    #status.error {
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">🇪🇸 Español AI</div>
+      <div class="header-actions">
+        <button type="button" class="small-btn active" id="tabChatBtn">Діалог</button>
+        <button type="button" class="small-btn" id="tabStudyBtn">Словник і прогрес</button>
+        <button type="button" class="small-btn" id="toggleSettingsBtn">Налаштування ▲</button>
+      </div>
+    </div>
+
+    <div class="controls" id="controlsPanel">
+      <div class="full-width key-row">
+        <input type="password" id="apiKeyInput" class="key-field" placeholder="Вставте Google AI Studio API-ключ (AIza...)" autocomplete="off" />
+        <button type="button" class="small-btn" id="toggleKeyBtn" title="Показати або приховати ключ">👁️</button>
+        <button type="button" class="small-btn" id="clearKeyBtn" title="Очистити ключ">✕</button>
+      </div>
+
+      <select id="levelSelect" title="Рівень володіння">
+        <option value="A1">Рівень A1 (Початковий)</option>
+        <option value="A2">Рівень A2 (Базовий)</option>
+        <option value="B1">Рівень B1 (Середній)</option>
+        <option value="B2">Рівень B2 (Вище середнього)</option>
+      </select>
+
+      <select id="modeSelect" title="Режим практики">
+        <option value="free">Вільна розмова</option>
+        <option value="daily">Побут в Іспанії (магазин, кафе, лікар)</option>
+        <option value="work">Робота та професійна тема</option>
+        <option value="grammar">Тренування граматики з виправленням</option>
+      </select>
+
+      <div class="action-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoSpeakCheck" checked />
+          Авто-озвучка
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="slowSpeakCheck" />
+          0.8x повільно
+        </label>
+
+        <button type="button" class="btn-primary" id="startBtn">Почати діалог</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainArea">
+    <section id="chatView" class="view">
+      <div class="msg ai">
+        <div class="es-text">¡Hola! Soy tu asistente para practicar español.</div>
+        <div class="uk-text">Привіт! Я твій асистент для практики іспанської мови (A1–B2). Встав ключ угорі та натисни «Почати діалог».</div>
+      </div>
+    </section>
+
+    <section id="studyView" class="view hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>📊 Статистика прогресу</span>
+          <button type="button" class="mini-btn" id="exportStatsBtn">Експорт JSON</button>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="danger-btn" id="resetStatsBtn">Скинути прогрес</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span id="vocabLevelTitle">📚 Словникова база рівня A1</span>
+        </div>
+        <div class="vocab-list" id="vocabList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>⚠️ Зауваження та слова на повторення</span>
+        </div>
+        <div class="vocab-list" id="mistakesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="input-bar">
+      <button type="button" id="micBtn" title="Говорити іспанською">🎤</button>
+      <input type="text" id="userInput" placeholder="Натисни 🎤 і говори або напиши..." />
+      <button type="button" id="sendBtn">Надіслати</button>
+    </div>
+    <div id="status">Готовий до роботи.</div>
+  </footer>
+
+  <script>
+    const MODEL_NAME = 'gemini-3.5-flash-lite';
+    const KEY_STORAGE = 'es_ai_tutor_gemini_key';
+    const PROGRESS_STORAGE = 'es_ai_tutor_progress_v1';
+
+    const VOCAB_BY_LEVEL = {
+      A1: [
+        { es: 'Buenos días', uk: 'Доброго ранку', topic: 'Привітання', roots: ['buenos dias', 'buenos días'] },
+        { es: 'Por favor / Gracias', uk: 'Будь ласка / Дякую', topic: 'Ввічливість', roots: ['por favor', 'gracias'] },
+        { es: 'No entiendo', uk: 'Я не розумію', topic: 'Комунікація', roots: ['no entiendo', 'no comprendo'] },
+        { es: '¿Cuánto cuesta?', uk: 'Скільки це коштує?', topic: 'Магазин', roots: ['cuanto cuesta', 'cuánto cuesta', 'cuanto cuestan'] },
+        { es: 'Vivo en...', uk: 'Я живу в...', topic: 'Про себе', roots: ['vivo en', 'vivimos en'] },
+        { es: 'Me gusta...', uk: 'Мені подобається...', topic: 'Уподобання', roots: ['me gusta', 'me gustan'] },
+        { es: 'Hoy / Mañana / Ayer', uk: 'Сьогодні / Завтра / Учора', topic: 'Час', roots: ['hoy', 'manana', 'mañana', 'ayer'] },
+        { es: 'Agua / Café / Pan', uk: 'Вода / Кава / Хліб', topic: 'Їжа та напої', roots: ['agua', 'cafe', 'café', 'pan'] }
+      ],
+      A2: [
+        { es: 'A veces / Casi siempre', uk: 'Іноді / Майже завжди', topic: 'Частотність', roots: ['a veces', 'casi siempre'] },
+        { es: 'Tengo que ir...', uk: 'Мені потрібно піти...', topic: 'Обов’язки', roots: ['tengo que', 'tienes que'] },
+        { es: '¿A qué hora abre?', uk: 'О котрій годині відкривається?', topic: 'Побут і сервіси', roots: ['a que hora', 'a qué hora'] },
+        { es: 'Me duele...', uk: 'У мене болить...', topic: 'Здоров’я', roots: ['me duele', 'me duelen'] },
+        { es: 'Prefiero...', uk: 'Я волію / надаю перевагу...', topic: 'Вибір', roots: ['prefiero', 'preferimos'] },
+        { es: 'El año pasado', uk: 'Минулого року', topic: 'Минулий досвід', roots: ['ano pasado', 'año pasado'] },
+        { es: 'Está cerca de aquí', uk: 'Це неподалік звідси', topic: 'Орієнтування', roots: ['cerca de aqui', 'cerca de aquí', 'esta cerca', 'está cerca'] },
+        { es: '¿Me puede ayudar?', uk: 'Чи можете ви мені допомогти?', topic: 'Звертання', roots: ['puede ayudar', 'puedes ayudar', 'ayudar'] }
+      ],
+      B1: [
+        { es: 'En mi opinión...', uk: 'На мою думку...', topic: 'Думка', roots: ['en mi opinion', 'en mi opinión'] },
+        { es: 'Por un lado... por otro lado...', uk: 'З одного боку... з іншого боку...', topic: 'Аргументація', roots: ['por un lado', 'por otro lado'] },
+        { es: 'Darme cuenta de', uk: 'Усвідомлювати / помічати', topic: 'Дієслова', roots: ['me di cuenta', 'me doy cuenta', 'darme cuenta', 'darse cuenta'] },
+        { es: 'A pesar de todo', uk: 'Попри все', topic: 'Протиставлення', roots: ['a pesar de'] },
+        { es: 'Llevar tiempo haciendo algo', uk: 'Вже якийсь час займатися чимось', topic: 'Тривалість', roots: ['llevo ', 'lleva ', 'llevamos '] },
+        { es: 'Es importante que...', uk: 'Важливо, щоб...', topic: 'Суб’юнктив', roots: ['es importante que'] },
+        { es: 'Tener en cuenta', uk: 'Брати до уваги', topic: 'Фразові вирази', roots: ['tener en cuenta', 'ten en cuenta', 'tengo en cuenta'] },
+        { es: 'Al final del día', uk: 'Зрештою / підсумовуючи', topic: 'Висновок', roots: ['al final del dia', 'al final del día'] }
+      ],
+      B2: [
+        { es: 'Sin embargo / No obstante', uk: 'Проте / тим не менш', topic: 'Дискурс', roots: ['sin embargo', 'no obstante'] },
+        { es: 'Plantear una cuestión', uk: 'Порушити питання', topic: 'Професійне мовлення', roots: ['plantear', 'cuestion', 'cuestión'] },
+        { es: 'A raíz de...', uk: 'Унаслідок / через...', topic: 'Причинно-наслідкові зв’язки', roots: ['a raiz de', 'a raíz de'] },
+        { es: 'Contar con algo', uk: 'Мати в розпорядженні / розраховувати на', topic: 'Дієслова', roots: ['cuento con', 'contamos con', 'contar con'] },
+        { es: 'Resulta fundamental que...', uk: 'Виявляється вкрай важливим, щоб...', topic: 'Оцінка', roots: ['resulta fundamental', 'es fundamental que'] },
+        { es: 'De todas formas', uk: 'У будь-якому разі', topic: 'Розмовна мова', roots: ['de todas formas', 'de todas maneras'] },
+        { es: 'Aprovechar la oportunidad', uk: 'Скористатися нагодою', topic: 'Ініціатива', roots: ['aprovechar', 'oportunidad'] },
+        { es: 'En última instancia', uk: 'У кінцевому підсумку', topic: 'Узагальнення', roots: ['ultima instancia', 'última instancia'] }
+      ]
+    };
+
+    function getTodayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getYesterdayStr() {
+      return new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    }
+
+    function loadProgress() {
+      const fallback = {
+        streakDays: 0,
+        lastActiveDate: null,
+        totalUserMessages: 0,
+        masteredWords: [],
+        corrections: []
+      };
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          streakDays: Number(parsed.streakDays) || 0,
+          lastActiveDate: parsed.lastActiveDate || null,
+          totalUserMessages: Number(parsed.totalUserMessages) || 0,
+          masteredWords: Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [],
+          corrections: Array.isArray(parsed.corrections) ? parsed.corrections : []
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    let progress = loadProgress();
+
+    function saveProgress() {
+      localStorage.setItem(PROGRESS_STORAGE, JSON.stringify(progress));
+      renderStudyView();
+    }
+
+    function touchStreak() {
+      const today = getTodayStr();
+      if (progress.lastActiveDate === today) return;
+      if (progress.lastActiveDate === getYesterdayStr()) {
+        progress.streakDays += 1;
+      } else {
+        progress.streakDays = 1;
+      }
+      progress.lastActiveDate = today;
+    }
+
+    function trackWordsFromUserText(text) {
+      const lower = String(text || '').toLowerCase();
+      for (const [lvl, list] of Object.entries(VOCAB_BY_LEVEL)) {
+        for (const item of list) {
+          const roots = Array.isArray(item.roots) ? item.roots : [];
+          const matched = roots.some(r => r && lower.includes(r.toLowerCase()));
+          if (matched && !progress.masteredWords.some(w => w.es === item.es)) {
+            progress.masteredWords.push({
+              es: item.es,
+              uk: item.uk,
+              level: lvl,
+              date: getTodayStr()
+            });
+          }
+        }
+      }
+    }
+
+    function addCorrectionNote(noteText) {
+      const clean = String(noteText || '').trim();
+      if (!clean) return;
+      if (!progress.corrections.some(c => c.note === clean)) {
+        progress.corrections.unshift({
+          note: clean,
+          level: levelSelect.value,
+          date: getTodayStr()
+        });
+        if (progress.corrections.length > 30) {
+          progress.corrections.pop();
+        }
+      }
+    }
+
+    function parseModelJson(rawText) {
+      const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start !== -1 && end !== -1 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        return {
+          reply_es: cleaned || '¿Puedes repetirlo, por favor?',
+          reply_uk: 'Чи можеш повторити, будь ласка?',
+          correction_uk: '',
+          target_words: [],
+          suggestions: []
+        };
+      }
+    }
+
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const clearKeyBtn = document.getElementById('clearKeyBtn');
+    const levelSelect = document.getElementById('levelSelect');
+    const modeSelect = document.getElementById('modeSelect');
+    const autoSpeakCheck = document.getElementById('autoSpeakCheck');
+    const slowSpeakCheck = document.getElementById('slowSpeakCheck');
+    const startBtn = document.getElementById('startBtn');
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const controlsPanel = document.getElementById('controlsPanel');
+    const tabChatBtn = document.getElementById('tabChatBtn');
+    const tabStudyBtn = document.getElementById('tabStudyBtn');
+    const chatView = document.getElementById('chatView');
+    const studyView = document.getElementById('studyView');
+    const mainArea = document.getElementById('mainArea');
+    const micBtn = document.getElementById('micBtn');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const statusEl = document.getElementById('status');
+    const statsGrid = document.getElementById('statsGrid');
+    const vocabLevelTitle = document.getElementById('vocabLevelTitle');
+    const vocabList = document.getElementById('vocabList');
+    const mistakesList = document.getElementById('mistakesList');
+    const exportStatsBtn = document.getElementById('exportStatsBtn');
+    const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+    let history = [];
+    let isBusy = false;
+    let recognition = null;
+    let isRecording = false;
+
+    const savedKey = localStorage.getItem(KEY_STORAGE);
+    if (savedKey) apiKeyInput.value = savedKey;
+
+    apiKeyInput.addEventListener('change', () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem(KEY_STORAGE, val);
+        setStatus('🔑 API-ключ збережено в браузері.');
+      }
+    });
+
+    toggleKeyBtn.addEventListener('click', () => {
+      apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+    });
+
+    clearKeyBtn.addEventListener('click', () => {
+      apiKeyInput.value = '';
+      localStorage.removeItem(KEY_STORAGE);
+      setStatus('🔑 API-ключ очищено.');
+    });
+
+    function switchTab(tabName) {
+      const isChat = tabName === 'chat';
+      chatView.classList.toggle('hidden', !isChat);
+      studyView.classList.toggle('hidden', isChat);
+      tabChatBtn.classList.toggle('active', isChat);
+      tabStudyBtn.classList.toggle('active', !isChat);
+      if (!isChat) renderStudyView();
+      mainArea.scrollTop = isChat ? mainArea.scrollHeight : 0;
+    }
+
+    tabChatBtn.addEventListener('click', () => switchTab('chat'));
+    tabStudyBtn.addEventListener('click', () => switchTab('study'));
+
+    toggleSettingsBtn.addEventListener('click', () => {
+      const hidden = controlsPanel.classList.toggle('hidden');
+      toggleSettingsBtn.textContent = hidden ? 'Налаштування ▼' : 'Налаштування ▲';
+    });
+
+    levelSelect.addEventListener('change', () => renderStudyView());
+
+    function setStatus(text, isError = false) {
+      statusEl.textContent = text;
+      statusEl.className = isError ? 'error' : '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function speakSpanish(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'es-ES';
+      utterance.rate = slowSpeakCheck.checked ? 0.8 : 0.98;
+      const voices = window.speechSynthesis.getVoices();
+      const esVoice = voices.find(v => v.lang.startsWith('es-ES')) || voices.find(v => v.lang.startsWith('es'));
+      if (esVoice) utterance.voice = esVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-ES';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        setStatus('🎙️ Слухаю... Говоріть іспанською.');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        userInput.value = transcript;
+        setStatus('✅ Розпізнано: ' + transcript);
+        handleSend();
+      };
+
+      recognition.onerror = (event) => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        if (event.error === 'not-allowed') {
+          setStatus('Помилка мікрофона: потрібне зʼєднання https:// та дозвіл у браузері.', true);
+        } else if (event.error === 'no-speech') {
+          setStatus('Мовлення не почуто. Спробуйте ще раз.', true);
+        } else {
+          setStatus('Помилка мікрофона: ' + event.error, true);
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+      };
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        setStatus('Браузер не підтримує розпізнавання мовлення. Використовуйте Chrome.', true);
+        return;
+      }
+      if (isRecording) {
+        recognition.stop();
+        return;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      try {
+        recognition.start();
+      } catch (e) {
+        setStatus('Не вдалося запустити мікрофон: ' + e.message, true);
+      }
+    });
+
+    function getLevelVocabSample() {
+      const lvl = levelSelect.value;
+      const items = VOCAB_BY_LEVEL[lvl] || VOCAB_BY_LEVEL.A1;
+      return items.map(x => `${x.es} (${x.uk})`).join('; ');
+    }
+
+    function buildSystemPrompt() {
+      const level = levelSelect.value;
+      const mode = modeSelect.value;
+      const vocabHint = getLevelVocabSample();
+
+      const modeInstructions = {
+        free: 'Веди живу природну розмову на повсякденні теми, став прості відкриті запитання.',
+        daily: 'Розігруй реальні побутові ситуації в Іспанії (супермаркет, кафе, аптека, поліклініка, оренда житла, транспорт).',
+        work: 'Практикуй професійне спілкування, знайомство, опис досвіду та робочих ситуацій.',
+        grammar: 'Мʼяко тренуй граматику рівня ' + level + ' через живі діалоги.'
+      };
+
+      return `Ти — дружній викладач та співрозмовник іспанської мови (Іспанія, Castellano) для україномовного студента рівня ${level}.
+Режим: ${modeInstructions[mode] || modeInstructions.free}
+Опорна лексика рівня ${level}: ${vocabHint}.
+
+Правила:
+1. Дотримуйся рівня ${level}.
+2. Відповідай стисло (1–3 речення іспанською) і завжди став запитання наприкінці.
+3. Якщо у репліці студента була помилка — вкажи виправлення і коротке пояснення українською у полі "correction_uk". Якщо помилок немає або це початок — залиш "correction_uk" порожнім "".
+4. Підбери 2–3 доречні слова/вирази з лексики рівня ${level} у масив "target_words".
+5. Завжди подавай рівно 3 варіанти відповіді іспанською з перекладом українською у "suggestions".
+
+Поверни відповідь ВИКЛЮЧНО у форматі JSON без markdown-обгорток:
+{
+  "reply_es": "Відповідь іспанською",
+  "reply_uk": "Переклад українською",
+  "correction_uk": "Пояснення помилки українською або порожній рядок",
+  "target_words": ["слово або вираз 1", "слово або вираз 2"],
+  "suggestions": [
+    { "es": "Варіант відповіді 1", "uk": "Переклад 1" },
+    { "es": "Варіант відповіді 2", "uk": "Переклад 2" },
+    { "es": "Варіант відповіді 3", "uk": "Переклад 3" }
+  ]
+}`;
+    }
+
+    function appendUserMessage(text) {
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.textContent = text;
+      chatView.appendChild(div);
+      mainArea.scrollTop = mainArea.scrollHeight;
+    }
+
+    function appendAIMessage(data) {
+      const div = document.createElement('div');
+      div.className = 'msg ai';
+
+      const replyEs = data.reply_es || '';
+      const replyUk = data.reply_uk || '';
+      const correctionUk = data.correction_uk || '';
+      const targetWords = Array.isArray(data.target_words) ? data.target_words : [];
+      const suggestions = Array.isArray(data.suggestions) ? data.suggestions : [];
+
+      let html = `
+        <div class="es-text">${escapeHtml(replyEs)}</div>
+        <div class="uk-text">${escapeHtml(replyUk)}</div>
+      `;
+
+      if (correctionUk.trim()) {
+        html += `<div class="correction-box">💡 <strong>Виправлення:</strong> ${escapeHtml(correctionUk)}</div>`;
+        addCorrectionNote(correctionUk);
+        saveProgress();
+      }
+
+      if (targetWords.length > 0) {
+        html += `<div class="target-words-chip">🎯 Лексика рівня: ${escapeHtml(targetWords.join(' • '))}</div>`;
+      }
+
+      html += `
+        <div class="msg-actions">
+          <button type="button" class="mini-btn speak-again-btn">🔊 Прослухати ще раз</button>
+        </div>
+      `;
+
+      if (suggestions.length > 0) {
+        html += `<div class="suggestions"><div class="suggestions-title">Варіанти відповіді:</div>`;
+        suggestions.forEach((s, idx) => {
+          html += `
+            <div class="suggestion-card" data-idx="${idx}">
+              <div class="suggestion-es">🗣️ ${escapeHtml(s.es)}</div>
+              <div class="suggestion-uk">${escapeHtml(s.uk)}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      div.innerHTML = html;
+
+      div.querySelector('.speak-again-btn').addEventListener('click', () => {
+        speakSpanish(replyEs);
+      });
+
+      div.querySelectorAll('.suggestion-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.idx);
+          const chosen = suggestions[idx];
+          if (chosen && chosen.es) {
+            userInput.value = chosen.es;
+            speakSpanish(chosen.es);
+            userInput.focus();
+          }
+        });
+      });
+
+      chatView.appendChild(div);
+      mainArea.scrollTop = mainArea.scrollHeight;
+
+      if (autoSpeakCheck.checked) {
+        speakSpanish(replyEs);
+      }
+    }
+
+    async function callGemini(userMessageText, isInitialGreeting = false) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        setStatus('Вставте API-ключ у верхньому полі!', true);
+        controlsPanel.classList.remove('hidden');
+        toggleSettingsBtn.textContent = 'Налаштування ▲';
+        apiKeyInput.focus();
+        return;
+      }
+
+      localStorage.setItem(KEY_STORAGE, apiKey);
+      isBusy = true;
+      startBtn.disabled = true;
+      sendBtn.disabled = true;
+      setStatus('⏳ AI готує відповідь...');
+
+      history.push({
+        role: 'user',
+        parts: [{ text: userMessageText }]
+      });
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: buildSystemPrompt() }]
+            },
+            contents: history,
+            generationConfig: {
+              temperature: 0.7,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        const json = await response.json();
+        if (!response.ok || json.error) {
+          throw new Error(json.error?.message || `HTTP ${response.status}`);
+        }
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = parseModelJson(rawText);
+
+        history.push({
+          role: 'model',
+          parts: [{ text: parsed.reply_es || rawText }]
+        });
+
+        if (!isInitialGreeting) {
+          touchStreak();
+          progress.totalUserMessages += 1;
+          trackWordsFromUserText(userMessageText);
+          saveProgress();
+        }
+
+        appendAIMessage(parsed);
+        setStatus('✅ Натисніть 🎤, щоб відповісти голосом.');
+      } catch (err) {
+        history.pop();
+        setStatus('❌ Помилка: ' + err.message, true);
+      } finally {
+        isBusy = false;
+        startBtn.disabled = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (isBusy) return;
+      switchTab('chat');
+      history = [];
+      chatView.innerHTML = '';
+      if (window.innerWidth < 640) {
+        controlsPanel.classList.add('hidden');
+        toggleSettingsBtn.textContent = 'Налаштування ▼';
+      }
+      callGemini('Почни діалог першим: привітайся і постав просте перше запитання іспанською відповідно до обраного рівня та режиму.', true);
+    });
+
+    function handleSend() {
+      if (isBusy) return;
+      const text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = '';
+      switchTab('chat');
+      appendUserMessage(text);
+      callGemini(text, false);
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSend();
+    });
+
+    function renderStudyView() {
+      const lvl = levelSelect.value;
+      statsGrid.innerHTML = `
+        <div class="stat-box">
+          <div class="stat-num">${progress.streakDays} дн.</div>
+          <div class="stat-label">Серія занять поспіль</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${progress.totalUserMessages}</div>
+          <div class="stat-label">Надіслано реплік</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${progress.masteredWords.length}</div>
+          <div class="stat-label">Використаних слів/фраз</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${progress.corrections.length}</div>
+          <div class="stat-label">Зауважень на повторення</div>
+        </div>
+      `;
+
+      vocabLevelTitle.textContent = `📚 Словникова база рівня ${lvl}`;
+      const words = VOCAB_BY_LEVEL[lvl] || VOCAB_BY_LEVEL.A1;
+      vocabList.innerHTML = '';
+      words.forEach(item => {
+        const isUsed = progress.masteredWords.some(w => w.es === item.es);
+        const row = document.createElement('div');
+        row.className = 'vocab-item';
+        row.innerHTML = `
+          <div class="vocab-texts">
+            <div class="vocab-es">${escapeHtml(item.es)} ${isUsed ? '✅' : ''}</div>
+            <div class="vocab-uk">${escapeHtml(item.uk)}</div>
+            <div class="vocab-meta">${escapeHtml(item.topic)}</div>
+          </div>
+          <div class="vocab-btns">
+            <button type="button" class="mini-btn listen-vocab-btn">🔊</button>
+            <button type="button" class="mini-btn use-vocab-btn">Вставити</button>
+          </div>
+        `;
+        row.querySelector('.listen-vocab-btn').addEventListener('click', () => speakSpanish(item.es));
+        row.querySelector('.use-vocab-btn').addEventListener('click', () => {
+          userInput.value = item.es;
+          switchTab('chat');
+          userInput.focus();
+        });
+        vocabList.appendChild(row);
+      });
+
+      mistakesList.innerHTML = '';
+      if (progress.corrections.length === 0) {
+        mistakesList.innerHTML = `<div class="vocab-uk">Поки що зауважень немає. Продовжуй діалог!</div>`;
+      } else {
+        progress.corrections.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'vocab-item';
+          row.innerHTML = `
+            <div class="vocab-texts">
+              <div class="vocab-es">${escapeHtml(c.note)}</div>
+              <div class="vocab-meta">Рівень ${escapeHtml(c.level)} • ${escapeHtml(c.date)}</div>
+            </div>
+          `;
+          mistakesList.appendChild(row);
+        });
+      }
+    }
+
+    exportStatsBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `espanol-progress-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetStatsBtn.addEventListener('click', () => {
+      progress = {
+        streakDays: 0,
+        lastActiveDate: null,
+        totalUserMessages: 0,
+        masteredWords: [],
+        corrections: []
+      };
+      saveProgress();
+    });
+
+    renderStudyView();
+  </script>
+</body>
+</html>
