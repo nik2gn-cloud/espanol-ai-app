@@ -1,1 +1,8 @@
-
+{
+  "appId": "com.nik2gn.espanolai",
+  "appName": "Español AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
